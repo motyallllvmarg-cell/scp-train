@@ -2,71 +2,103 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<title>SCP & Anime Train Escape</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>SCP & Anime Train 4.0</title>
 <style>
-*{margin:0;padding:0;box-sizing:border-box}
-body,html{width:100%;height:100%;overflow:hidden;background:#0d0d0d;color:#fff;font-family:sans-serif;transition:1s}
+*{margin:0;padding:0;box-sizing:border-box;user-select:none}
+body,html{width:100%;height:100dvh;overflow:hidden;background:#0d0d0d;color:#fff;font-family:sans-serif;transition:1s}
 body.ch1{background:radial-gradient(circle,#222 0%,#050505 100%)}
 body.ch2{background:radial-gradient(circle,#1a2639 0%,#090d16 100%)}
 body.ch3{background:linear-gradient(135deg,#2d0b1e 0%,#5c193b 50%,#1a0612 100%)}
-#sakura{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:1;display:none}
-#screen{position:relative;z-index:2;width:100vw;height:100vh;display:flex;flex-direction:column;justify-content:space-between;padding:20px}
-.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
-.stats{font-size:16px;background:rgba(0,0,0,.75);padding:12px 18px;border:1px solid #444;border-radius:10px}
-.badge{padding:4px 8px;border-radius:5px;font-weight:bold;margin-right:8px;background:#f33}
+#sakura{position:fixed;inset:0;pointer-events:none;z-index:1;display:none}
+#app{position:relative;z-index:2;width:100%;height:100dvh;display:flex;flex-direction:column;justify-content:space-between;padding:12px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
+.stats{font-size:13px;background:rgba(0,0,0,.75);padding:8px 12px;border:1px solid #444;border-radius:8px;flex:1}
+.badge{padding:3px 7px;border-radius:4px;font-weight:bold;margin-right:6px;background:#f33;font-size:12px}
 body.ch2 .badge{background:#2980b9}
 body.ch3 .badge{background:#ff66a3;color:#1a0612}
-button{padding:10px 15px;font-size:15px;cursor:pointer;background:#2b2b2b;color:#fff;border:1px solid #666;border-radius:8px}
-button:hover{background:#444}
-#staff{display:none;background:rgba(20,0,10,.9);border:2px solid #f44;padding:12px;border-radius:10px;margin-top:10px}
-.arena{text-align:center;background:rgba(0,0,0,.6);padding:25px;border-radius:16px;border:1px solid #333;max-width:650px;margin:0 auto;width:100%}
-.ebox{margin-top:15px;padding:15px;border-radius:10px;background:rgba(255,255,255,.05)}
-.ename{font-size:22px;font-weight:bold;margin:5px 0}
-.btn-go{font-size:20px;padding:15px 35px;background:linear-gradient(90deg,#ff416c,#ff4b2b);border:none;font-weight:bold;display:block;margin:0 auto}
-body.ch3 .btn-go{background:linear-gradient(90deg,#ff758c,#ff7eb3);color:#1a0612}
+button{padding:8px 12px;font-size:13px;cursor:pointer;background:#2b2b2b;color:#fff;border:1px solid #666;border-radius:8px;font-weight:bold}
+#staff{display:none;background:rgba(20,0,10,.92);border:1px solid #f44;padding:8px;border-radius:8px;margin-top:6px;font-size:12px;gap:5px;flex-wrap:wrap}
+.arena{background:rgba(0,0,0,.6);padding:15px;border-radius:14px;border:1px solid rgba(255,255,255,.15);display:flex;flex-direction:column;gap:12px}
+.hp-wrap{width:100%;background:#222;height:18px;border-radius:9px;overflow:hidden;border:1px solid #555;position:relative}
+#hp-bar{height:100%;width:100%;background:linear-gradient(90deg,#2ecc71,#27ae60);transition:width .2s}
+#hp-txt{position:absolute;inset:0;text-align:center;font-size:11px;line-height:18px;font-weight:bold}
+.track{position:relative;height:64px;background:rgba(255,255,255,.06);border-radius:10px;border-bottom:3px dashed #777;overflow:hidden;display:flex;align-items:center}
+#enemy-icon{position:absolute;left:10%;font-size:32px;transition:left .15s linear}
+#train-icon{position:absolute;right:12%;font-size:36px;transition:transform .1s}
+.shield-on{filter:drop-shadow(0 0 10px #00f2fe)}
+.einfo{text-align:center;background:rgba(255,255,255,.05);padding:10px;border-radius:8px}
+.ename{font-size:18px;font-weight:bold;margin:3px 0}
+.warn{color:#ffeb3b;font-size:12px;height:16px;font-weight:bold}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-bottom:6px}
+.btn-big{grid-column:span 2;padding:16px;font-size:17px;background:linear-gradient(90deg,#ff416c,#ff4b2b);border:none}
+body.ch3 .btn-big{background:linear-gradient(90deg,#ff758c,#ff7eb3);color:#1a0612}
+.btn-atk{background:#e67e22;border:none;padding:13px}
+.btn-shd{background:#2980b9;border:none;padding:13px}
+.btn-shd:disabled{opacity:.4}
+#over{display:none;position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:10;flex-direction:column;justify-content:center;align-items:center;gap:15px;text-align:center;padding:20px}
 </style>
 </head>
 <body class="ch1">
 <canvas id="sakura"></canvas>
-<div id="screen">
+<div id="app">
 <div>
 <div class="top">
-<div class="stats"><span id="ch-t" class="badge">Глава 1: SCP</span>Ур: <b id="lvl">1</b>/3000 | Скор: <b id="spd">10</b> | Роль: <b id="role">Игрок</b></div>
-<div><button onclick="login()">🔑 Вход</button> <button onclick="fs()">⛶ Полный экран</button></div>
+<div class="stats"><span id="ch-t" class="badge">Глава 1: SCP</span>Ур: <b id="lvl">1</b>/3000 | Монеты: <b id="coins">0</b></div>
+<button onclick="login()">🔑</button><button onclick="fs()">⛶</button>
 </div>
-<div id="staff">Статус: <b id="srole" style="color:#f44"></b> | <button onclick="add100()">⚡ +100 Ур.</button> <button onclick="tp3()">🌸 3 Глава (Сакура)</button></div>
+<div id="staff">
+<b id="srole" style="color:#f44"></b>:
+<button onclick="add100()">+100 Ур</button><button onclick="tp(1)">Гл.1</button><button onclick="tp(2)">Гл.2</button><button onclick="tp(3)">🌸 Гл.3</button><button onclick="heal()">❤️ Ремонт</button>
+</div>
 </div>
 <div class="arena">
-<h1 id="lh">🚂 ПОБЕГ ИЗ КОМПЛЕКСА SCP</h1>
-<p id="ld" style="color:#bbb;margin-top:8px">Удерживай скорость поезда!</p>
-<div class="ebox"><small style="color:#aaa">ПРЕСЛЕДОВАТЕЛЬ:</small><div id="en" class="ename">SCP-173</div><div id="es" style="font-size:14px;color:#ccc"></div></div>
+<div class="hp-wrap"><div id="hp-bar"></div><div id="hp-txt">БРОНЯ ПОЕЗДА: 100 / 100</div></div>
+<div class="track"><div id="enemy-icon">🗿</div><div id="train-icon">🚂</div></div>
+<div class="einfo"><div id="warn" class="warn"></div><div id="en" class="ename">SCP-173</div><div id="es" style="font-size:12px;color:#ccc"></div></div>
 </div>
-<button class="btn-go" onclick="up(1)">🔥 Ускорить поезд (+1 ур.)</button>
+<div class="controls">
+<button class="btn-atk" onclick="atk()">⚔️ АТАКА</button>
+<button id="shd-btn" class="btn-shd" onclick="shd()">🛡️ ЩИТ (3с)</button>
+<button class="btn-big" onclick="boost()">🔥 УСКОРИТЬ ПОЕЗД</button>
 </div>
+</div>
+<div id="over"><h1 style="color:#f44">💥 ПОЕЗД РАЗРУШЕН!</h1><button class="btn-big" style="width:220px" onclick="revive()">🔄 Заново</button></div>
 <script>
 (function(){
-let lvl=1,role='player';
-const e1=[{n:"SCP-173 Скульптура",s:"Мгновенный рывок"},{n:"SCP-096 Скромник",s:"Безумная ярость"},{n:"SCP-682 Рептилия",s:"Адаптация к урону"},{n:"SCP-001 Алый Король",s:"Разлом реальности"}];
-const e2=[{n:"Сатору Годжо",s:"Бесконечность"},{n:"Сон Джин-Ву",s:"Армия теней"},{n:"Рейнхард",s:"Меч Дракона"},{n:"Анос Вольдигоад",s:"Искажение времени"}];
-const e3=[{n:"🌸 Эсдес",s:"Заморозка рельсов"},{n:"🌸 Макима",s:"Невидимый удар"},{n:"🌸 Эмилия",s:"Ледяные цветы сакуры"},{n:"🌸 Микаса Аккерман",s:"УПМ-атака клинками"},{n:"🌸 Зеро Ту",s:"Алый прорыв"},{n:"🌸 Райдэн Сёгун",s:"Рассечение молнией"}];
+let lvl=1,hp=100,maxHp=100,dist=45,prog=0,coins=0,role='player',shield=false,cd=false,dead=false;
+const e1=[{n:"SCP-173 Скульптура",s:"Мгновенный рывок",i:"🗿"},{n:"SCP-096 Скромник",s:"Безумная ярость",i:"😱"},{n:"SCP-682 Рептилия",s:"Таран брони",i:"🦎"},{n:"SCP-001 Алый Король",s:"Разлом реальности",i:"👹"}];
+const e2=[{n:"Сатору Годжо",s:"Фиолетовый всплеск",i:"🤞"},{n:"Сон Джин-Ву",s:"Армия теней",i:"🗡️"},{n:"Рейнхард",s:"Меч Дракона",i:"⚔️"},{n:"Анос Вольдигоад",s:"Искажение времени",i:"🔥"}];
+const e3=[{n:"🌸 Эсдес",s:"Заморозка рельсов",i:"❄️"},{n:"🌸 Макима",s:"Невидимый удар",i:"⛓️"},{n:"🌸 Эмилия",s:"Ледяные цветы",i:"💎"},{n:"🌸 Микаса",s:"Атака клинками",i:"🧣"},{n:"🌸 Зеро Ту",s:"Алый прорыв",i:"🌸"},{n:"🌸 Райдэн Сёгун",s:"Рассечение молнией",i:"⚡"}];
 function ui(){
-document.getElementById('lvl').innerText=lvl;
-document.getElementById('spd').innerText=10+Math.floor(lvl/10)*5;
+document.getElementById('lvl').innerText=lvl;document.getElementById('coins').innerText=coins;
+document.getElementById('hp-bar').style.width=Math.max(0,(hp/maxHp)*100)+'%';
+document.getElementById('hp-txt').innerText=`БРОНЯ: ${Math.ceil(hp)} / ${maxHp}`;
+document.getElementById('enemy-icon').style.left=Math.max(5,Math.min(76,76-dist))+'%';
 const b=document.body,sc=document.getElementById('sakura');
-if(lvl<=1000){b.className='ch1';sc.style.display='none';document.getElementById('ch-t').innerText="Глава 1: SCP";document.getElementById('lh').innerText="🚂 ПОБЕГ ИЗ КОМПЛЕКСА SCP";setE(e1,"#f55");}
-else if(lvl<=2000){b.className='ch2';sc.style.display='none';document.getElementById('ch-t').innerText="Глава 2: Герои";document.getElementById('lh').innerText="⚡ РАЗЛОМ ВСЕЛЕННЫХ";setE(e2,"#5dade2");}
-else{b.className='ch3';sc.style.display='block';document.getElementById('ch-t').innerText="Глава 3: Сакура";document.getElementById('lh').innerText="🌸 ЭКСПРЕСС ПОД САКУРОЙ";setE(e3,"#f9c");}
+let list=e1,col="#f55",ch="Глава 1: SCP",cls="ch1";
+if(lvl>2000){list=e3;col="#f9c";ch="Глава 3: Сакура";cls="ch3";sc.style.display='block';}
+else if(lvl>1000){list=e2;col="#5dade2";ch="Глава 2: Герои";cls="ch2";sc.style.display='none';}
+else{sc.style.display='none';}
+b.className=cls;document.getElementById('ch-t').innerText=ch;
+const cur=list[Math.floor((lvl-1)/25)%list.length];
+const en=document.getElementById('en');en.innerText=cur.n;en.style.color=col;
+document.getElementById('es').innerText="Способность: "+cur.s;document.getElementById('enemy-icon').innerText=cur.i;
 }
-function setE(l,c){const e=l[Math.floor((lvl-1)/25)%l.length],el=document.getElementById('en');el.innerText=e.n;el.style.color=c;document.getElementById('es').innerText="Способность: "+e.s;}
-window.up=function(a){lvl=Math.min(3000,lvl+a);ui();};
+window.boost=function(){if(dead)return;dist=Math.min(70,dist+8);prog+=25;if(prog>=100){prog=0;lvl=Math.min(3000,lvl+1);coins+=10;maxHp=100+Math.floor(lvl/50)*10;hp=Math.min(maxHp,hp+5);}ui();};
+window.atk=function(){if(dead)return;dist=Math.min(70,dist+16);document.getElementById('warn').innerText="💥 Враг отброшен!";setTimeout(()=>document.getElementById('warn').innerText="",900);ui();};
+window.shd=function(){if(dead||cd)return;shield=true;cd=true;document.getElementById('train-icon').classList.add('shield-on');const btn=document.getElementById('shd-btn');btn.disabled=true;btn.innerText="🛡️ АКТИВЕН";setTimeout(()=>{shield=false;document.getElementById('train-icon').classList.remove('shield-on');btn.innerText="⏳ КД...";},3000);setTimeout(()=>{cd=false;btn.disabled=false;btn.innerText="🛡️ ЩИТ (3с)";},7000);};
+setInterval(()=>{if(dead)return;dist=Math.max(0,dist-(1.4+Math.min(3.5,lvl*0.0012))*0.25);if(dist<=3){if(shield){document.getElementById('warn').innerText="🛡️ БЛОК!";dist=22;}else{hp-=1.8;document.getElementById('warn').innerText="⚠️ АТАКА!";if(hp<=0){hp=0;dead=true;document.getElementById('over').style.display='flex';}}}ui();},100);
+window.revive=function(){hp=maxHp;dist=50;dead=false;document.getElementById('over').style.display='none';ui();};
 window.login=function(){const p=prompt("Ключ:");if(p==="owner123"){role='owner';auth("ВЛАДЕЛЕЦ");}else if(p==="admin123"){role='admin';auth("АДМИН");}else alert("Нет доступа");};
-function auth(r){document.getElementById('role').innerText=r;document.getElementById('srole').innerText=r;document.getElementById('staff').style.display='block';}
-window.add100=function(){if(role==='owner'||role==='admin')up(100);};
-window.tp3=function(){if(role==='owner'||role==='admin'){lvl=2001;ui();}};
+function auth(r){document.getElementById('srole').innerText=r;document.getElementById('staff').style.display='flex';}
+window.add100=function(){if(role==='owner'||role==='admin'){lvl=Math.min(3000,lvl+100);dist=55;ui();}};
+window.tp=function(c){if(role==='owner'||role==='admin'){lvl=c===1?1:c===2?1001:2001;dist=55;ui();}};
+window.heal=function(){if(role==='owner'||role==='admin'){hp=maxHp;dist=60;ui();}};
 window.fs=function(){if(!document.fullscreenElement)document.documentElement.requestFullscreen();else document.exitFullscreen();};
 const cv=document.getElementById('sakura'),cx=cv.getContext('2d');let pt=[];
 function rs(){cv.width=window.innerWidth;cv.height=window.innerHeight;}window.onresize=rs;rs();
-for(let i=0;i<50;i++)pt.push({x:Math.random()*cv.width,y:Math.random()*cv.height,s:Math.random()*5+4,vy:Math.random()*1.5+0.8,vx:Math.random()-0.5});
+for(let i=0;i<40;i++)pt.push({x:Math.random()*cv.width,y:Math.random()*cv.height,s:Math.random()*5+3,vy:Math.random()*1.5+0.8,vx:Math.random()-0.5});
 function anim(){cx.clearRect(0,0,cv.width,cv.height);if(lvl>2000){cx.fillStyle="rgba(255,183,197,.8)";pt.forEach(p=>{cx.beginPath();cx.ellipse(p.x,p.y,p.s,p.s/2,0.5,0,Math.PI*2);cx.fill();p.y+=p.vy;p.x+=p.vx;if(p.y>cv.height){p.y=-10;p.x=Math.random()*cv.width;}});}requestAnimationFrame(anim);}
 anim();ui();
 })();
