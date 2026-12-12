@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>SCP & Anime Train 5.0</title>
+<title>SCP & Anime Train 6.0</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;user-select:none}
 body,html{width:100%;height:100dvh;overflow:hidden;background:#050505;color:#fff;font-family:sans-serif}
@@ -11,13 +11,13 @@ body,html{width:100%;height:100dvh;overflow:hidden;background:#050505;color:#fff
 #ui{position:relative;z-index:2;width:100%;height:100dvh;display:flex;flex-direction:column;justify-content:space-between;padding:10px;pointer-events:none}
 .in{pointer-events:auto}
 .top{display:flex;justify-content:space-between;align-items:center;gap:5px;flex-wrap:wrap}
-.st{font-size:12px;background:rgba(10,10,15,.85);padding:7px 10px;border:1px solid #444;border-radius:8px;flex:1}
+.st{font-size:12px;background:rgba(15,12,25,.85);padding:7px 10px;border:1px solid rgba(255,255,255,.2);border-radius:8px;flex:1}
 .bg{padding:2px 6px;border-radius:4px;font-weight:bold;margin-right:5px;background:#e74c3c;font-size:11px}
-button{padding:7px 11px;font-size:12px;cursor:pointer;background:#222;color:#fff;border:1px solid #666;border-radius:7px;font-weight:bold}
-#staff{display:none;background:rgba(30,0,10,.9);border:1px solid #f44;padding:6px;border-radius:8px;margin-top:5px;gap:4px;flex-wrap:wrap}
-.hud{margin-top:6px;background:rgba(10,10,15,.75);padding:8px 12px;border-radius:10px;border:1px solid #333}
+button{padding:7px 11px;font-size:12px;cursor:pointer;background:rgba(30,25,45,.9);color:#fff;border:1px solid #666;border-radius:7px;font-weight:bold}
+#staff{display:none;background:rgba(30,0,15,.92);border:1px solid #f44;padding:6px;border-radius:8px;margin-top:5px;gap:4px;flex-wrap:wrap}
+.hud{margin-top:6px;background:rgba(15,12,25,.78);padding:8px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(4px)}
 .hpw{width:100%;background:#1a1a1a;height:14px;border-radius:7px;overflow:hidden;border:1px solid #444;position:relative;margin-bottom:6px}
-#hpb{height:100%;width:100%;background:#2ecc71;transition:.15s}
+#hpb{height:100%;width:100%;background:linear-gradient(90deg,#2ecc71,#27ae60);transition:.15s}
 #hpt{position:absolute;inset:0;text-align:center;font-size:10px;line-height:14px;font-weight:bold}
 .ctl{display:grid;grid-template-columns:1fr 1fr;gap:7px;padding-bottom:4px}
 .b-go{grid-column:span 2;padding:14px;font-size:16px;background:linear-gradient(90deg,#ff416c,#ff4b2b);border:none}
@@ -26,13 +26,13 @@ button{padding:7px 11px;font-size:12px;cursor:pointer;background:#222;color:#fff
 .b-sh:disabled{opacity:.4}
 #ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:10;flex-direction:column;justify-content:center;align-items:center;gap:14px}
 </style>
-</head> <body>
+</head><body>
 <canvas id="cv"></canvas>
 <div id="ui">
 <div class="in">
 <div class="top"><div class="st"><span id="ct" class="bg">Глава 1</span>Ур: <b id="lvl">1</b>/3000 | 💰 <b id="cn">0</b></div><button onclick="login()">🔑</button><button onclick="fs()">⛶</button></div>
 <div id="staff"><b id="sr" style="color:#f44"></b> <button onclick="a100()">+100</button><button onclick="tp(1)">Гл.1</button><button onclick="tp(2)">Гл.2</button><button onclick="tp(3)">🌸Гл.3</button><button onclick="hl()">❤️</button></div>
-<div class="hud"><div class="hpw"><div id="hpb"></div><div id="hpt">100/100</div></div><div style="display:flex;justify-content:space-between"><b id="en" style="font-size:14px">SCP-173</b><span id="wn" style="color:#ffeb3b;font-size:11px;font-weight:bold"></span></div></div>
+<div class="hud"><div class="hpw"><div id="hpb"></div><div id="hpt">100/100</div></div><div style="display:flex;justify-content:space-between;align-items:center"><b id="en" style="font-size:15px">SCP-173</b><span id="wn" style="color:#ffeb3b;font-size:11px;font-weight:bold"></span></div></div>
 </div>
 <div class="ctl in"><button class="b-at" onclick="atk()">⚔️ ТУРЕЛЬ</button><button id="sb" class="b-sh" onclick="shd()">🛡️ ЩИТ</button><button class="b-go" onclick="bst()">🔥 ФОРСАЖ ПОЕЗДА</button></div>
 </div>
@@ -41,11 +41,12 @@ button{padding:7px 11px;font-size:12px;cursor:pointer;background:#222;color:#fff
 (function(){
 const cv=document.getElementById('cv'),cx=cv.getContext('2d');let W=0,H=0;
 function rs(){W=cv.width=window.innerWidth;H=cv.height=window.innerHeight;}window.onresize=rs;rs();
-let lvl=1,hp=100,mHp=100,dist=55,prg=0,cn=0,role='p',sh=false,cd=false,dead=false,spd=12,rot=0,shk=0,sBg=0,sFg=0,pts=[],lsr=[];
-const e1=[{n:"SCP-173 Скульптура",c:"#e74c3c"},{n:"SCP-096 Скромник",c:"#ecf0f1"},{n:"SCP-682 Рептилия",c:"#2ecc71"},{n:"SCP-001 Алый Король",c:"#c0392b"}];
-const e2=[{n:"Сатору Годжо",c:"#9b59b6"},{n:"Сон Джин-Ву",c:"#3498db"},{n:"Рейнхард",c:"#f1c40f"},{n:"Анос Вольдигоад",c:"#e74c3c"}];
-const e3=[{n:"🌸 Эсдес",c:"#00f2fe"},{n:"🌸 Макима",c:"#ff4b2b"},{n:"🌸 Эмилия",c:"#e0c3fc"},{n:"🌸 Микаса",c:"#ff758c"},{n:"🌸 Зеро Ту",c:"#ff0844"},{n:"🌸 Райдэн Сёгун",c:"#a18cd1"}];
-function cur(){let l=lvl>2000?e3:lvl>1000?e2:e1;return l[Math.floor((lvl-1)/25)%l.length];} function ui(){
+let lvl=1,hp=100,mHp=100,dist=55,prg=0,cn=0,role='p',sh=false,cd=false,dead=false,spd=12,rot=0,shk=0,sBg=0,sFg=0,tAnim=0,pts=[],lsr=[];
+const e1=[{n:"SCP-173 Скульптура",c:"#e74c3c",t:"scp"},{n:"SCP-096 Скромник",c:"#ecf0f1",t:"scp"},{n:"SCP-682 Рептилия",c:"#2ecc71",t:"scp"},{n:"SCP-001 Алый Король",c:"#c0392b",t:"scp"}];
+const e2=[{n:"Сатору Годжо",c:"#9b59b6",h:"#ffffff",o:"#111118",e:"#00f2fe",t:"hero"},{n:"Сон Джин-Ву",c:"#3498db",h:"#1a1a2e",o:"#16213e",e:"#3498db",t:"hero"},{n:"Рейнхард",c:"#f1c40f",h:"#e74c3c",o:"#ecf0f1",e:"#3498db",t:"hero"},{n:"Анос Вольдигоад",c:"#e74c3c",h:"#111",o:"#2c041c",e:"#ff0844",t:"hero"}];
+const e3=[{n:"🌸 Райдэн Сёгун",c:"#a18cd1",h:"#3b1d5e",o:"#1e1b2e",e:"#c471ed",t:"anime"},{n:"🌸 Эсдес",c:"#00f2fe",h:"#74ebd5",o:"#ffffff",e:"#00f2fe",t:"anime"},{n:"🌸 Макима",c:"#ff4b2b",h:"#d35400",o:"#2c3e50",e:"#f1c40f",t:"anime"},{n:"🌸 Эмилия",c:"#e0c3fc",h:"#f5f6fa",o:"#9b59b6",e:"#a29bfe",t:"anime"},{n:"🌸 Микаса",c:"#ff758c",h:"#1e272e",o:"#2f3640",e:"#7f8fa6",t:"anime"},{n:"🌸 Зеро Ту",c:"#ff0844",h:"#ff9a9e",o:"#c0392b",e:"#2ecc71",t:"anime"}];
+function cur(){let l=lvl>2000?e3:lvl>1000?e2:e1;return l[Math.floor((lvl-1)/25)%l.length];}
+function ui(){
 document.getElementById('lvl').innerText=lvl;document.getElementById('cn').innerText=cn;
 document.getElementById('hpb').style.width=Math.max(0,(hp/mHp)*100)+'%';document.getElementById('hpt').innerText=`БРОНЯ: ${Math.ceil(hp)}/${mHp}`;
 const b=document.getElementById('ct');
@@ -55,16 +56,40 @@ else{b.innerText="Гл.1: SCP";b.style.background="#e74c3c";b.style.color="#fff"
 const c=cur(),en=document.getElementById('en');en.innerText=c.n;en.style.color=c.c;
 }
 window.bst=function(){if(dead)return;dist=Math.min(72,dist+8);prg+=25;spd=22;for(let i=0;i<5;i++)pts.push({x:W*.72,y:H*.62,vx:-Math.random()*5-2,vy:-Math.random()*3-1,r:4,c:"#ff9f43",a:1});if(prg>=100){prg=0;lvl=Math.min(3000,lvl+1);cn+=10;mHp=100+Math.floor(lvl/50)*10;hp=Math.min(mHp,hp+5);}ui();};
-window.atk=function(){if(dead)return;dist=Math.min(72,dist+16);shk=6;lsr.push({x1:W*.74,y1:H*.58,x2:W*(.76-dist/100),y2:H*.62,c:"#00f2fe",a:1});document.getElementById('wn').innerText="💥 ПОПАДАНИЕ!";setTimeout(()=>document.getElementById('wn').innerText="",600);ui();};
+window.atk=function(){if(dead)return;dist=Math.min(72,dist+16);shk=6;lsr.push({x1:W*.74,y1:H*.58,x2:W*(.76-dist/100),y2:H*.58,c:"#00f2fe",a:1});document.getElementById('wn').innerText="💥 ПОПАДАНИЕ!";setTimeout(()=>document.getElementById('wn').innerText="",600);ui();};
 window.shd=function(){if(dead||cd)return;sh=true;cd=true;const b=document.getElementById('sb');b.disabled=true;b.innerText="🛡️ АКТИВЕН";setTimeout(()=>{sh=false;b.innerText="⏳ КД";},3000);setTimeout(()=>{cd=false;b.disabled=false;b.innerText="🛡️ ЩИТ";},7000);};
-setInterval(()=>{if(dead)return;spd+=(12-spd)*.08;dist=Math.max(0,dist-(1.3+Math.min(3.2,lvl*.0011))*.24);if(dist<=4){if(sh){document.getElementById('wn').innerText="🛡️ БЛОК!";dist=22;shk=5;}else{hp-=1.6;shk=4;document.getElementById('wn').innerText="⚠️ УДАР!";if(hp<=0){hp=0;dead=true;document.getElementById('ov').style.display='flex';}}}ui();},100); function draw(){
-cx.save();if(shk>0){cx.translate((Math.random()-.5)*shk,(Math.random()-.5)*shk);shk*=.85;}
-const rY=H*.68;let g=cx.createLinearGradient(0,0,0,rY);
-if(lvl>2000){g.addColorStop(0,"#1a0510");g.addColorStop(1,"#8e2956");}else if(lvl>1000){g.addColorStop(0,"#060b19");g.addColorStop(1,"#16294a");}else{g.addColorStop(0,"#050505");g.addColorStop(1,"#1c1c1c");}
+setInterval(()=>{if(dead)return;spd+=(12-spd)*.08;dist=Math.max(0,dist-(1.3+Math.min(3.2,lvl*.0011))*.24);if(dist<=4){if(sh){document.getElementById('wn').innerText="🛡️ БЛОК!";dist=22;shk=5;}else{hp-=1.6;shk=4;document.getElementById('wn').innerText="⚠️ УДАР!";if(hp<=0){hp=0;dead=true;document.getElementById('ov').style.display='flex';}}}ui();},100);
+function drawChar(ex,rY,c){
+let bob=Math.sin(tAnim*8)*3,wave=Math.sin(tAnim*6)*7;
+let au=cx.createRadialGradient(ex,rY-45,5,ex,rY-45,52);au.addColorStop(0,c.c);au.addColorStop(1,"transparent");
+cx.fillStyle=au;cx.beginPath();cx.arc(ex,rY-45,52,0,Math.PI*2);cx.fill();
+if(c.t==="scp"){
+cx.fillStyle="#d5c8b8";cx.beginPath();cx.roundRect(ex-12,rY-68+bob,24,54,8);cx.fill();
+cx.beginPath();cx.arc(ex,rY-76+bob,13,0,Math.PI*2);cx.fill();
+cx.fillStyle="#c0392b";cx.beginPath();cx.arc(ex+4,rY-78+bob,3,0,Math.PI*2);cx.arc(ex+4,rY-71+bob,2,0,Math.PI*2);cx.fill();return;
+}
+if(c.t==="anime"){
+cx.fillStyle=c.h;cx.beginPath();cx.moveTo(ex-8,rY-82+bob);cx.quadraticCurveTo(ex-32-wave,rY-45,ex-24-wave,rY-8);cx.lineTo(ex-4,rY-15);cx.fill();
+}
+cx.fillStyle="#222";cx.fillRect(ex-7,rY-26,5,26);cx.fillRect(ex+2,rY-26,5,26);
+cx.fillStyle=c.o;cx.beginPath();cx.moveTo(ex-11,rY-58+bob);cx.lineTo(ex+11,rY-58+bob);cx.lineTo(ex+15,rY-24+bob);cx.lineTo(ex-15,rY-24+bob);cx.fill();
+cx.fillStyle="#ffeaa7";cx.beginPath();cx.arc(ex,rY-72+bob,11,0,Math.PI*2);cx.fill();
+cx.fillStyle=c.h;cx.beginPath();cx.arc(ex-1,rY-74+bob,12.5,Math.PI*.8,Math.PI*2.25);cx.fill();
+cx.beginPath();cx.moveTo(ex-6,rY-78+bob);cx.lineTo(ex+11,rY-70+bob);cx.lineTo(ex+2,rY-82+bob);cx.fill();
+cx.fillStyle=c.e;cx.beginPath();cx.ellipse(ex+5,rY-71+bob,2.5,3.5,0,0,Math.PI*2);cx.fill();
+cx.fillStyle="#fff";cx.beginPath();cx.arc(ex+6,rY-72+bob,1.1,0,Math.PI*2);cx.fill();
+if(c.t==="anime"){cx.fillStyle="#ffb7c5";cx.beginPath();cx.arc(ex-5,rY-77+bob,3,0,Math.PI*2);cx.arc(ex-8,rY-73+bob,2.5,0,Math.PI*2);cx.fill();}
+}
+function draw(){
+tAnim+=0.03;cx.save();if(shk>0){cx.translate((Math.random()-.5)*shk,(Math.random()-.5)*shk);shk*=.85;}
+const rY=H*.7;let g=cx.createLinearGradient(0,0,0,rY);
+if(lvl>2000){g.addColorStop(0,"#1a0b2e");g.addColorStop(.5,"#4a1942");g.addColorStop(1,"#ff758c");}
+else if(lvl>1000){g.addColorStop(0,"#060b19");g.addColorStop(1,"#1e3799");}
+else{g.addColorStop(0,"#050505");g.addColorStop(1,"#1c1c1c");}
 cx.fillStyle=g;cx.fillRect(0,0,W,H);
-sBg=(sBg+spd*.2)%200;cx.fillStyle=lvl>2000?"rgba(30,5,18,.7)":lvl>1000?"rgba(10,18,35,.8)":"rgba(15,15,15,.9)";
-for(let x=-200;x<W+200;x+=140){let bx=x-sBg;if(lvl>2000){cx.beginPath();cx.moveTo(bx,rY);cx.lineTo(bx+70,rY-130);cx.lineTo(bx+140,rY);cx.fill();}else if(lvl>1000){cx.fillRect(bx,rY-150,90,150);}else{cx.fillRect(bx,0,25,rY);}}
-sFg=(sFg+spd*.7)%300;if(lvl>2000){for(let x=-300;x<W+300;x+=260){let tx=x-sFg;cx.fillStyle="#2b0f18";cx.fillRect(tx,rY-95,12,95);cx.fillStyle="rgba(255,130,180,.65)";cx.beginPath();cx.arc(tx+6,rY-105,45,0,Math.PI*2);cx.fill();}}
+sBg=(sBg+spd*.2)%200;cx.fillStyle=lvl>2000?"rgba(35,15,55,.65)":lvl>1000?"rgba(10,18,35,.8)":"rgba(15,15,15,.9)";
+for(let x=-200;x<W+200;x+=140){let bx=x-sBg;if(lvl>2000){cx.fillRect(bx,rY-110,70,110);cx.fillStyle="rgba(255,200,230,.3)";cx.fillRect(bx+15,rY-90,8,8);cx.fillStyle="rgba(35,15,55,.65)";}else if(lvl>1000){cx.fillRect(bx,rY-150,90,150);}else{cx.fillRect(bx,0,25,rY);}}
+sFg=(sFg+spd*.7)%300;if(lvl>2000){for(let x=-300;x<W+300;x+=260){let tx=x-sFg;cx.fillStyle="#2b0f18";cx.fillRect(tx,rY-95,12,95);cx.fillStyle="rgba(255,150,195,.75)";cx.beginPath();cx.arc(tx+6,rY-105,45,0,Math.PI*2);cx.fill();}}
 cx.fillStyle="#0a0a0c";cx.fillRect(0,rY,W,H-rY);cx.fillStyle="#444";cx.fillRect(0,rY-3,W,4);
 let tS=(sFg*1.6)%30;cx.fillStyle="#2c2c34";for(let x=-30;x<W+30;x+=30)cx.fillRect(x-tS,rY+1,14,6);
 const tx=W*.72,ty=rY-42;
@@ -74,11 +99,10 @@ cx.fillStyle="#2c3e50";cx.fillRect(tx-65,ty+6,60,30);cx.fillStyle="#34495e";cx.f
 rot+=spd*.04;[tx-50,tx-20,tx+15,tx+48].forEach(wx=>{cx.fillStyle="#95a5a6";cx.beginPath();cx.arc(wx,rY-7,7,0,Math.PI*2);cx.fill();cx.strokeStyle="#111";cx.beginPath();cx.moveTo(wx,rY-7);cx.lineTo(wx+Math.cos(rot)*7,rY-7+Math.sin(rot)*7);cx.stroke();});
 if(Math.random()<.4)pts.push({x:tx+50,y:ty-10,vx:-spd*.35,vy:-1.5,r:5,c:"rgba(200,200,200,.35)",a:1});
 if(sh){cx.strokeStyle="#00f2fe";cx.lineWidth=3;cx.fillStyle="rgba(0,242,254,.18)";cx.beginPath();cx.ellipse(tx,ty+18,85,36,0,0,Math.PI*2);cx.fill();cx.stroke();}
-const c=cur(),ex=W*(.72-dist/100)-20,ey=rY-28;
-let au=cx.createRadialGradient(ex,ey,4,ex,ey,34);au.addColorStop(0,c.c);au.addColorStop(1,"transparent");cx.fillStyle=au;cx.beginPath();cx.arc(ex,ey,34,0,Math.PI*2);cx.fill();
-cx.fillStyle="#111";cx.beginPath();cx.arc(ex,ey-10,10,0,Math.PI*2);cx.fill();cx.beginPath();cx.moveTo(ex-14,ey+26);cx.lineTo(ex,ey-4);cx.lineTo(ex+14,ey+26);cx.fill();
+const c=cur(),ex=W*(.72-dist/100)-20;
+drawChar(ex,rY,c);
 lsr.forEach((l,i)=>{cx.strokeStyle=l.c;cx.lineWidth=4*l.a;cx.beginPath();cx.moveTo(l.x1,l.y1);cx.lineTo(l.x2,l.y2);cx.stroke();l.a-=.08;if(l.a<=0)lsr.splice(i,1);});
-if(lvl>2000&&Math.random()<.35)pts.push({x:Math.random()*W,y:-10,vx:-spd*.25,vy:1.8,r:4,c:"#ffb7c5",a:.9});
+if(lvl>2000&&Math.random()<.4)pts.push({x:Math.random()*W,y:-10,vx:-spd*.25,vy:1.8,r:4,c:"#ffb7c5",a:.9});
 pts.forEach((p,i)=>{cx.globalAlpha=p.a;cx.fillStyle=p.c;cx.beginPath();cx.arc(p.x,p.y,p.r,0,Math.PI*2);cx.fill();p.x+=p.vx;p.y+=p.vy;p.a-=.02;if(p.a<=0||p.y>H)pts.splice(i,1);});
 cx.globalAlpha=1;cx.restore();requestAnimationFrame(draw);
 }
